@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1088958239312",
+    "project_id": "lig4-online",
+    "storage_bucket": "lig4-online.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1088958239312:android:7d3d5998c3eed41dff7755",
+        "android_client_info": {
+          "package_name": "br.edu.cesupa.lig4_online"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDdVc-w7QdibFDu_2dUvbV6uUBpOnKKRzk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
