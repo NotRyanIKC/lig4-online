@@ -64,81 +64,42 @@ Arquivos principais:
 
 # Passo a passo para rodar
 
-## 1. Pré-requisitos (uma pessoa do grupo basta)
+O repositório já é o projeto Flutter completo e já está ligado ao projeto Firebase `lig4-online`. Não precisa rodar `flutterfire configure` de novo.
+
+## 1. Pré-requisitos
 
 * Flutter instalado (`flutter doctor` sem erro na parte de Android)
-* Node.js, para o Firebase CLI
-* Uma conta Google
-* Dois celulares Android com depuração USB ligada, ou um celular e um emulador
+* Android SDK com **NDK 28.2.13676358** (Android Studio > SDK Manager > SDK Tools > marcar "Show Package Details" > NDK (Side by side))
+* Celular Android com depuração USB ligada
 
-## 2. Montar o projeto
-
-No Linux ou macOS:
+## 2. Clonar e rodar
 
 ```bash
-bash setup.sh ~/lig4_online_app
+git clone https://github.com/NotRyanIKC/lig4-online.git
+cd lig4-online
+flutter pub get
+flutter test   # testes das regras do jogo
+flutter run    # com o celular plugado
 ```
 
-O script cria o projeto Flutter, copia o código, adiciona os pacotes, ajusta o Android (minSdk 23 e permissão de internet) e roda os testes.
-
-No Windows (terminal PowerShell do VS Code, dentro da pasta `lig4_online`):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\setup.ps1 C:\projetos\lig4_online_app
-```
-
-Ou faça o mesmo à mão:
+## 3. Gerar o APK
 
 ```bash
-flutter create --org br.edu.cesupa --project-name lig4_online --platforms android lig4_online_app
+flutter build apk --release
 ```
 
-Copie as pastas `lib` e `test` deste pacote por cima das do projeto (apague `test/widget_test.dart`), depois dentro da pasta:
+O arquivo sai em `build/app/outputs/flutter-apk/app-release.apk`. Mande para o celular (Drive, WhatsApp ou cabo) e instale permitindo fontes desconhecidas.
 
-```bash
-flutter pub add firebase_core cloud_firestore firebase_crashlytics shared_preferences
-```
+## Configuração do Firebase (já feita)
 
-Em `android/app/build.gradle.kts` troque `minSdk = flutter.minSdkVersion` por `minSdk = 23`. Em `android/app/src/main/AndroidManifest.xml`, logo abaixo da linha `<manifest ...>`, adicione `<uses-permission android:name="android.permission.INTERNET"/>`.
+Registro do que foi configurado, caso precise refazer em outro projeto:
 
-## 3. Criar o projeto no Firebase
+1. Projeto criado em https://console.firebase.google.com (sem Google Analytics).
+2. **Firestore Database** em `southamerica-east1 (São Paulo)`, modo produção, com as regras de `firestore.rules` publicadas.
+3. **Crashlytics** ativado no console.
+4. App ligado com `firebase login` e `flutterfire configure` (só android), que gerou `lib/firebase_options.dart`, `android/app/google-services.json` e os plugins `google-services` e `crashlytics` no Gradle.
 
-1. Acesse https://console.firebase.google.com e clique em **Criar projeto** (pode desligar o Google Analytics).
-2. Menu **Criação > Firestore Database > Criar banco de dados**. Local: `southamerica-east1 (São Paulo)`. Modo: produção.
-3. Aba **Regras**: apague tudo, cole o conteúdo de `firestore.rules` e clique em **Publicar**.
-4. Menu **Executar > Crashlytics**. Se aparecer o botão para ativar, ative. (Às vezes ele só fica ativo depois do primeiro relatório.)
-
-## 4. Ligar o app ao Firebase
-
-Dentro da pasta do projeto:
-
-```bash
-npm install -g firebase-tools
-firebase login
-dart pub global activate flutterfire_cli
-flutterfire configure
-```
-
-No `flutterfire configure`, escolha o projeto criado e marque só **android**. Ele gera `lib/firebase_options.dart` e `android/app/google-services.json` e registra os plugins do Gradle.
-
-Se o comando `flutterfire` não for encontrado, adicione `~/.pub-cache/bin` ao PATH:
-
-```bash
-export PATH="$PATH:$HOME/.pub-cache/bin"
-```
-
-Confira se o arquivo `android/settings.gradle.kts` tem a linha do plugin `com.google.firebase.crashlytics`. Se não tiver, rode `flutterfire configure` de novo (os pacotes precisam estar adicionados antes).
-
-## 5. Rodar e gerar o APK
-
-```bash
-flutter run                  # com o celular plugado
-flutter build apk --release  # gera build/app/outputs/flutter-apk/app-release.apk
-```
-
-Mande o APK para o segundo celular (Drive, WhatsApp ou cabo) e instale permitindo fontes desconhecidas.
-
-## 6. Testar o Crashlytics (fazer até quarta, os relatórios podem demorar)
+## Testar o Crashlytics (os relatórios podem levar alguns minutos)
 
 1. Abra o app, toque no ícone de inseto e em **Registrar erro não fatal**.
 2. Toque em **Forçar crash de teste**. O app fecha. **Abra o app de novo** para o relatório ser enviado.
@@ -157,8 +118,8 @@ Dica: abram o console do Firestore em **Dados** durante a partida. O documento d
 
 # Problemas comuns
 
-* **`firebase_options.dart` não encontrado:** faltou rodar `flutterfire configure`.
-* **Erro de minSdk ao compilar:** confira o passo do `minSdk = 23`.
-* **Permission denied no Firestore:** as regras não foram publicadas (passo 3.3).
+* **"Android sdkmanager did not install NDK":** instale o NDK 28.2.13676358 pelo SDK Manager do Android Studio.
+* **Celular não aparece no `flutter devices`:** confira a depuração USB, aceite o aviso no celular e troque o cabo (muitos só carregam).
+* **Permission denied no Firestore:** as regras de `firestore.rules` não estão publicadas no console.
 * **Crash não aparece no console:** abra o app de novo depois do crash, confira a internet e espere alguns minutos.
 * **App fica carregando para sempre:** celular sem internet, ou `google-services.json` de outro projeto.
